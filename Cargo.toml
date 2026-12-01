@@ -1,6 +1,6 @@
 [package]
 name = "nsh-directories"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.88"
 description = "directories-rs for Native Shell: platform-standard config, cache, data and user directories for Rust and TSX"

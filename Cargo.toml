@@ -27,7 +27,7 @@ nsh = ["dep:nsh-core"]
 
 [dependencies]
 directories = "6.0.0"
-nsh-core = { version = "0.7", optional = true }
+nsh-core = { version = "0.8", optional = true }
 
 [target.'cfg(target_os = "android")'.dependencies]
 jni = "0.21"

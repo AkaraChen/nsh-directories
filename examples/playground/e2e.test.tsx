@@ -72,7 +72,7 @@ test("renders and verifies real-platform Directories results", async () => {
   expect(raw).toBeDefined();
   const snapshot = JSON.parse(raw!.slice(SNAPSHOT_PREFIX.length)) as PlaygroundSnapshot;
 
-  expect(snapshot.info.version).toBe("0.2.0");
+  expect(snapshot.info.version).toBe("0.3.0");
   expect(snapshot.info.upstreamVersion).toBe("6.0.0");
   expect(snapshot.info.upstreamCommit).toBe("1f285d9114176e7be8b85b354e3bfde7c3e6356e");
   expect(snapshot.info.available).toBe(snapshot.available);

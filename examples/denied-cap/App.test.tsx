@@ -30,7 +30,7 @@ test("homeDir() and userDirs() reject with ERR_ACCESS_DENIED when capabilities.h
 test("ungated baseDirs, projectDirs, available and info succeed while baseDirs.homeDir is null", () => {
   expect(Directories.available()).toBe(true);
   const info = Directories.info();
-  expect(info.version).toBe("0.2.0");
+  expect(info.version).toBe("0.3.0");
   expect(info.upstreamVersion).toBe("6.0.0");
 
   const base = Directories.baseDirs();

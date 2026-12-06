@@ -2,8 +2,8 @@
 pub(crate) mod android;
 #[cfg(any(target_os = "ios", test))]
 pub(crate) mod ios;
-#[cfg(target_env = "ohos")]
-mod ohos;
+#[cfg(any(target_env = "ohos", test))]
+pub(crate) mod ohos;
 #[cfg(not(any(
     target_os = "android",
     target_os = "ios",

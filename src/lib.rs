@@ -12,6 +12,9 @@
 //! - **Android**: queries `android.content.Context` (`getDataDir`, `getFilesDir`,
 //!   `getCacheDir`, `getNoBackupFilesDir`) via `ndk-context` + `jni`;
 //!   `UserDirs::new()` returns `None` due to Scoped Storage.
+//! - **HarmonyOS / OpenHarmony (`target_env = "ohos"`)**: with the `nsh` feature
+//!   enabled, queries `nsh_platform_harmonyos::{files_dir, cache_dir}` from the
+//!   active `NshSurface`; `UserDirs::new()` returns `None`.
 //! - **Web (`wasm32`)**: all factories return `None` and [`available()`] is
 //!   `false`.
 //!
@@ -45,10 +48,13 @@ pub const UPSTREAM_VERSION: &str = provenance::UPSTREAM_VERSION;
 pub const UPSTREAM_COMMIT: &str = provenance::UPSTREAM_COMMIT;
 
 /// Returns `true` when the target platform supports native standard
-/// directories (`false` on `wasm32` and on HarmonyOS/OpenHarmony, whose
-/// lookups are still `todo!()`; `true` otherwise).
+/// directories (`false` on `wasm32`, and on HarmonyOS/OpenHarmony without the
+/// `nsh` feature; `true` otherwise).
 pub const fn available() -> bool {
-    !cfg!(any(target_arch = "wasm32", target_env = "ohos"))
+    !cfg!(any(
+        target_arch = "wasm32",
+        all(target_env = "ohos", not(feature = "nsh"))
+    ))
 }
 
 /// `BaseDirs` provides paths of user-invisible standard directories, following

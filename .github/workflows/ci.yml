@@ -12,12 +12,6 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  NSH_VERSION: v0.8.0
-  NSH_ARCHIVE: https://github.com/longbridge/nsh/releases/download/v0.8.0/nsh-linux-x86_64.tar.gz
-  NSH_WEB_ARCHIVE: https://github.com/longbridge/nsh/releases/download/v0.8.0/nsh-web.tar.gz
-  NSH_ANDROID_ARCHIVE: https://github.com/longbridge/nsh/releases/download/v0.8.0/nsh-android.tar.gz
-  NSH_MACOS_ARM64_ARCHIVE: https://github.com/longbridge/nsh/releases/download/v0.8.0/nsh-macos-arm64.tar.gz
-  NSH_IOS_MACOS_ARM64_ARCHIVE: https://github.com/longbridge/nsh/releases/download/v0.8.0/nsh-ios-macos-arm64.tar.gz
 
 jobs:
   lint:
@@ -156,11 +150,9 @@ jobs:
           restore-keys: nsh-0.8.0-
       - name: GTK 4 (Linux host dependency)
         run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev
-      - name: Install nsh v0.8.0
-        run: |
-          mkdir -p "$HOME/nsh-dist"
-          curl -fsSL "$NSH_ARCHIVE" | tar -xz -C "$HOME/nsh-dist"
-          echo "$HOME/nsh-dist/nsh/bin" >> "$GITHUB_PATH"
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: 0.8.0
       - run: nsh --version
       - name: playground nsh check
         working-directory: examples/playground
@@ -211,12 +203,10 @@ jobs:
           sudo apt-get update && sudo apt-get install -y clang llvm libclang-dev
           llvm-ar --version
           google-chrome --version || chromium --version || chromium-browser --version
-      - name: Install nsh v0.8.0 + web component
-        run: |
-          mkdir -p "$HOME/nsh-dist"
-          curl -fsSL "$NSH_ARCHIVE" | tar -xz -C "$HOME/nsh-dist"
-          curl -fsSL "$NSH_WEB_ARCHIVE" | tar -xz -C "$HOME/nsh-dist"
-          echo "$HOME/nsh-dist/nsh/bin" >> "$GITHUB_PATH"
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: 0.8.0
+          components: web
       - run: nsh --version
       - name: playground web E2E
         working-directory: examples/playground
@@ -286,12 +276,10 @@ jobs:
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as fh:
               fh.write(f"IOS_SIM_UDID={udid}\n")
           PY
-      - name: Install nsh v0.8.0 + iOS component
-        run: |
-          mkdir -p "$HOME/nsh-dist"
-          curl -fsSL "$NSH_MACOS_ARM64_ARCHIVE" | tar -xz -C "$HOME/nsh-dist"
-          curl -fsSL "$NSH_IOS_MACOS_ARM64_ARCHIVE" | tar -xz -C "$HOME/nsh-dist"
-          echo "$HOME/nsh-dist/nsh/bin" >> "$GITHUB_PATH"
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: 0.8.0
+          components: ios
       - run: nsh --version
       - name: playground iOS Simulator E2E
         working-directory: examples/playground
@@ -346,15 +334,13 @@ jobs:
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.2.12479018"
           fi
           ls -la "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools" "$ANDROID_HOME/ndk"
-      - name: Install nsh v0.8.0 + Android component
-        run: |
-          mkdir -p "$HOME/nsh-dist"
-          curl -fsSL "$NSH_ARCHIVE" | tar -xz -C "$HOME/nsh-dist"
-          curl -fsSL "$NSH_ANDROID_ARCHIVE" | tar -xz -C "$HOME/nsh-dist"
-          echo "$HOME/nsh-dist/nsh/bin" >> "$GITHUB_PATH"
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: 0.8.0
+          components: android
       - run: |
           nsh --version
-          ls -la "$HOME/nsh-dist/nsh/runtime/android/dev"
+          nsh component list
       - name: Run Android Emulator E2E tests
         uses: reactivecircus/android-emulator-runner@v2
         with:

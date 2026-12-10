@@ -1,6 +1,6 @@
 [package]
 name = "nsh-directories"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 rust-version = "1.88"
 description = "directories-rs for Native Shell: platform-standard config, cache, data and user directories for Rust and TSX"
@@ -27,7 +27,7 @@ nsh = ["dep:nsh-core", "dep:nsh-platform-harmonyos"]
 
 [dependencies]
 directories = "6.0.0"
-nsh-core = { version = "0.8", optional = true }
+nsh-core = { version = "0.9", optional = true }
 
 [target.'cfg(target_os = "android")'.dependencies]
 jni = "0.21"

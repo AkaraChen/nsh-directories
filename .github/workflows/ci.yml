@@ -146,13 +146,13 @@ jobs:
             ~/.cargo/git
             examples/playground/target
             examples/denied-cap/target
-          key: nsh-0.8.0-${{ hashFiles('Cargo.toml', 'Cargo.lock', 'nsh.json', 'src/**') }}
-          restore-keys: nsh-0.8.0-
+          key: nsh-0.9.0-${{ hashFiles('Cargo.toml', 'Cargo.lock', 'nsh.json', 'src/**') }}
+          restore-keys: nsh-0.9.0-
       - name: GTK 4 (Linux host dependency)
         run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev
       - uses: native-shell/setup-nsh@v1
         with:
-          version: 0.8.0
+          version: 0.9.0
       - run: nsh --version
       - name: playground nsh check
         working-directory: examples/playground
@@ -196,8 +196,8 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target-nsh-web
-          key: nsh-web-e2e-v0.8.0-${{ hashFiles('Cargo.toml', 'Cargo.lock', 'nsh.json', 'src/**') }}
-          restore-keys: nsh-web-e2e-v0.8.0-
+          key: nsh-web-e2e-v0.9.0-${{ hashFiles('Cargo.toml', 'Cargo.lock', 'nsh.json', 'src/**') }}
+          restore-keys: nsh-web-e2e-v0.9.0-
       - name: Install clang, llvm, and verify Chrome
         run: |
           sudo apt-get update && sudo apt-get install -y clang llvm libclang-dev
@@ -205,9 +205,33 @@ jobs:
           google-chrome --version || chromium --version || chromium-browser --version
       - uses: native-shell/setup-nsh@v1
         with:
-          version: 0.8.0
+          version: 0.9.0
           components: web
       - run: nsh --version
+      - name: Patch nsh-testing 0.9.0 for wasm32 (longbridge/nsh#5115)
+        run: |
+          # Upstream nsh-testing 0.9.0 left #[cfg(not(target_arch = "wasm32"))] on
+          # Screen::chain while hit_pointer_for calls it unconditionally (fixed right
+          # after v0.9.0 in longbridge/nsh#5115). Remove once nsh v0.9.1 ships.
+          mkdir -p "$HOME/nsh-testing-patch" "$HOME/.cargo"
+          curl -fsSL -A "nsh-directories-ci/0.4.0 (+https://github.com/AkaraChen/nsh-directories)" \
+            https://crates.io/api/v1/crates/nsh-testing/0.9.0/download \
+            | tar -xz -C "$HOME/nsh-testing-patch"
+          python3 - <<'PY'
+          import os
+          patch_dir = os.path.expanduser("~/nsh-testing-patch/nsh-testing-0.9.0")
+          screen_rs = os.path.join(patch_dir, "src", "screen.rs")
+          with open(screen_rs, "r", encoding="utf-8") as fh:
+              src = fh.read()
+          old = '    #[cfg(not(target_arch = "wasm32"))]\n    pub(crate) fn chain(&self, id: NodeId) -> Vec<NodeId> {'
+          new = '    pub(crate) fn chain(&self, id: NodeId) -> Vec<NodeId> {'
+          assert old in src, "Expected wasm32 cfg gate on Screen::chain not found"
+          with open(screen_rs, "w", encoding="utf-8") as fh:
+              fh.write(src.replace(old, new, 1))
+          cfg_path = os.path.expanduser("~/.cargo/config.toml")
+          with open(cfg_path, "a", encoding="utf-8") as fh:
+              fh.write(f'\n[patch.crates-io]\nnsh-testing = {{ path = "{patch_dir}" }}\n')
+          PY
       - name: playground web E2E
         working-directory: examples/playground
         run: |
@@ -240,8 +264,8 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target-nsh-ios
-          key: nsh-ios-e2e-v0.8.0-${{ hashFiles('Cargo.toml', 'Cargo.lock', 'nsh.json', 'src/**') }}
-          restore-keys: nsh-ios-e2e-v0.8.0-
+          key: nsh-ios-e2e-v0.9.0-${{ hashFiles('Cargo.toml', 'Cargo.lock', 'nsh.json', 'src/**') }}
+          restore-keys: nsh-ios-e2e-v0.9.0-
       - name: Verify Xcode & boot iOS Simulator
         run: |
           xcode-select -p
@@ -278,7 +302,7 @@ jobs:
           PY
       - uses: native-shell/setup-nsh@v1
         with:
-          version: 0.8.0
+          version: 0.9.0
           components: ios
       - run: nsh --version
       - name: playground iOS Simulator E2E
@@ -313,8 +337,8 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target-nsh-android
-          key: nsh-android-e2e-v0.8.0-${{ hashFiles('Cargo.toml', 'Cargo.lock', 'nsh.json', 'src/**') }}
-          restore-keys: nsh-android-e2e-v0.8.0-
+          key: nsh-android-e2e-v0.9.0-${{ hashFiles('Cargo.toml', 'Cargo.lock', 'nsh.json', 'src/**') }}
+          restore-keys: nsh-android-e2e-v0.9.0-
       - name: Install host build deps & enable KVM
         run: |
           sudo apt-get update && sudo apt-get install -y clang libclang-dev
@@ -336,7 +360,7 @@ jobs:
           ls -la "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools" "$ANDROID_HOME/ndk"
       - uses: native-shell/setup-nsh@v1
         with:
-          version: 0.8.0
+          version: 0.9.0
           components: android
       - run: |
           nsh --version

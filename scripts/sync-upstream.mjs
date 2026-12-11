@@ -181,7 +181,7 @@ function check(upstreamArg) {
 async function fetchJson(url) {
   const res = await fetch(url, {
     headers: {
-      "User-Agent": "nsh-directories-sync/0.3.0 (+https://github.com/AkaraChen/nsh-directories)",
+      "User-Agent": "nsh-directories-sync/0.4.0 (+https://github.com/AkaraChen/nsh-directories)",
       Accept: "application/json",
     },
   });

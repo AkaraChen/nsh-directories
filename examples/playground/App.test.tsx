@@ -5,7 +5,7 @@ import os from "os";
 test("Directories.available and Directories.info report crate and upstream provenance", () => {
   expect(Directories.available()).toBe(true);
   const info = Directories.info();
-  expect(info.version).toBe("0.3.0");
+  expect(info.version).toBe("0.4.0");
   expect(info.upstreamVersion).toBe("6.0.0");
   expect(info.upstreamCommit).toBe("1f285d9114176e7be8b85b354e3bfde7c3e6356e");
   expect(info.available).toBe(true);

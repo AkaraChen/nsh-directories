@@ -4,6 +4,11 @@ Platform-standard configuration, cache, data, runtime, and user directories for 
 
 `nsh-directories` is a thin, non-forked wrapper around [`directories`](https://crates.io/crates/directories) `6.0.0` (`dirs-sys` `0.5.0`, upstream commit [`1f285d91`](https://codeberg.org/dirs/directories-rs/commit/1f285d9114176e7be8b85b354e3bfde7c3e6356e)) that preserves 100% parity on Linux, macOS, Windows, and `wasm32`, while adding Native Shell TSX bindings and fixing mobile sandbox behavior on Android, iOS, and OpenHarmony/HarmonyOS.
 
+## Compatibility
+
+- `nsh-directories` `0.5.0` supports **Native Shell `0.9.0` (`^0.9`) only** (`nsh.json` declares `"nsh": "^0.9"` and `Cargo.toml` depends on `nsh-core = "0.9"`). Native Shell `0.8.x` and `0.10.0+` are rejected.
+- Pure Rust usage (`default-features = false`) does not depend on `nsh-core`.
+
 ## Installation
 
 ### Native Shell TSX app

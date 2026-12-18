@@ -27,11 +27,11 @@ nsh = ["dep:nsh-core", "dep:nsh-platform-harmonyos"]
 
 [dependencies]
 directories = "6.0.0"
-nsh-core = { version = ">=0.9, <1.0", optional = true }
+nsh-core = { version = "0.10", optional = true }
 
 [target.'cfg(target_os = "android")'.dependencies]
 jni = "0.21"
 ndk-context = "0.1.1"
 
 [target.'cfg(target_env = "ohos")'.dependencies]
-nsh-platform-harmonyos = { version = ">=0.8, <1.0", default-features = false, optional = true }
+nsh-platform-harmonyos = { version = "0.8", default-features = false, optional = true }

@@ -1,6 +1,6 @@
 [package]
 name = "nsh-directories"
-version = "0.6.0"
+version = "0.7.0"
 edition = "2024"
 rust-version = "1.88"
 description = "directories-rs for Native Shell: platform-standard config, cache, data and user directories for Rust and TSX"
@@ -23,15 +23,20 @@ include = [
 default = ["nsh"]
 # Native Shell module binding (`#[native_module("nsh-directories")]`).
 # Disable default features to use `nsh-directories` as a pure Rust crate.
-nsh = ["dep:nsh-core", "dep:nsh-platform-harmonyos"]
+nsh = ["dep:nsh-core"]
 
 [dependencies]
 directories = "6.0.0"
-nsh-core = { version = "0.10", optional = true }
+nsh-core = { version = "0.11", optional = true }
 
 [target.'cfg(target_os = "android")'.dependencies]
 jni = "0.21"
 ndk-context = "0.1.1"
 
-[target.'cfg(target_env = "ohos")'.dependencies]
-nsh-platform-harmonyos = { version = "0.10", default-features = false, optional = true }
+# `nsh-platform-harmonyos` is temporarily dropped for v0.7.0 because its latest
+# published version (0.10.0) pulls `quickjs-jit =0.15.0` via `nsh-bundler 0.10` /
+# `nsh-js 0.10`, which conflicts with NSH 0.11's `quickjs-jit =0.15.3` across
+# all platforms in Cargo's unified workspace resolution.
+# Restore in v0.7.1 once `nsh-platform-harmonyos` 0.11 is published on crates.io:
+# [target.'cfg(target_env = "ohos")'.dependencies]
+# nsh-platform-harmonyos = { version = "0.11", default-features = false, optional = true }

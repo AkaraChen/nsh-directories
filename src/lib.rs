@@ -12,9 +12,10 @@
 //! - **Android**: queries `android.content.Context` (`getDataDir`, `getFilesDir`,
 //!   `getCacheDir`, `getNoBackupFilesDir`) via `ndk-context` + `jni`;
 //!   `UserDirs::new()` returns `None` due to Scoped Storage.
-//! - **HarmonyOS / OpenHarmony (`target_env = "ohos"`)**: with the `nsh` feature
-//!   enabled, queries `nsh_platform_harmonyos::{files_dir, cache_dir}` from the
-//!   active `NshSurface`; `UserDirs::new()` returns `None`.
+//! - **HarmonyOS / OpenHarmony (`target_env = "ohos"`)**: temporarily returns
+//!   `None` and [`available()`] is `false` in `v0.7.0` until
+//!   `nsh-platform-harmonyos` `0.11` is published on crates.io (to be restored
+//!   in `v0.7.1`); `UserDirs::new()` always returns `None`.
 //! - **Web (`wasm32`)**: all factories return `None` and [`available()`] is
 //!   `false`.
 //!
@@ -48,13 +49,13 @@ pub const UPSTREAM_VERSION: &str = provenance::UPSTREAM_VERSION;
 pub const UPSTREAM_COMMIT: &str = provenance::UPSTREAM_COMMIT;
 
 /// Returns `true` when the target platform supports native standard
-/// directories (`false` on `wasm32`, and on HarmonyOS/OpenHarmony without the
-/// `nsh` feature; `true` otherwise).
+/// directories (`false` on `wasm32` and, temporarily in `0.7.0`, on
+/// HarmonyOS/OpenHarmony until `nsh-platform-harmonyos` `0.11` is published
+/// on crates.io; `true` otherwise).
 pub const fn available() -> bool {
-    !cfg!(any(
-        target_arch = "wasm32",
-        all(target_env = "ohos", not(feature = "nsh"))
-    ))
+    // Temporarily disable OHOS for v0.7.0 until `nsh-platform-harmonyos` 0.11
+    // ships on crates.io; restore `all(target_env = "ohos", not(feature = "nsh"))` in v0.7.1.
+    !cfg!(any(target_arch = "wasm32", target_env = "ohos"))
 }
 
 /// `BaseDirs` provides paths of user-invisible standard directories, following

@@ -6,7 +6,7 @@ Platform-standard configuration, cache, data, runtime, and user directories for 
 
 ## Compatibility
 
-- `nsh-directories` `0.5.0` supports **Native Shell `0.9.0` (`^0.9`) only** (`nsh.json` declares `"nsh": "^0.9"` and `Cargo.toml` depends on `nsh-core = "0.9"`). Native Shell `0.8.x` and `0.10.0+` are rejected.
+- `nsh-directories` `0.7.0` supports **Native Shell `0.11.0` (`^0.11`) only** (`nsh.json` declares `"nsh": "^0.11"` and `Cargo.toml` depends on `nsh-core = "0.11"`). Native Shell `0.10.x` and `0.12.0+` are rejected.
 - Pure Rust usage (`default-features = false`) does not depend on `nsh-core`.
 
 ## Installation
@@ -54,7 +54,7 @@ if (Directories.available()) {
 
 | Member | `capabilities.homeDir` required? | Description |
 |---|---|---|
-| `Directories.available()` | No | `true` on native targets, `false` on Web (`wasm32`). |
+| `Directories.available()` | No | `true` on native targets, `false` on Web (`wasm32`) and temporarily on HarmonyOS/OpenHarmony in `v0.7.0`. |
 | `Directories.info()` | No | Crate version, pinned upstream version/commit, and `available`. |
 | `Directories.baseDirs()` | Partial (`homeDir` field only) | Returns plain `BaseDirs \| null`. When `capabilities.homeDir` is not granted, `homeDir` is `null` while `cacheDir`, `configDir`, `configLocalDir`, `dataDir`, `dataLocalDir`, `executableDir`, `preferenceDir`, `runtimeDir`, and `stateDir` are still returned. |
 | `Directories.homeDir()` | **Yes** | Returns `string \| null`. Throws `ERR_ACCESS_DENIED` (`permission: "homeDir"`) if ungranted. |
@@ -91,7 +91,7 @@ if available() {
 | **Windows** | Upstream `win.rs` (Known Folders) | Upstream `win.rs` (Known Folders) | Upstream `win.rs` (`Foo Corp\Bar App\{cache,config,data}`) | 100% parity with `directories = "6.0.0"`. |
 | **iOS** | Upstream `mac.rs` inside sandbox `$HOME` | **Overridden**: `home_dir` + `document_dir` (`$HOME/Documents`) only; all other 8 fields `None` | Upstream `mac.rs` inside sandbox `$HOME` | Intentional divergence: upstream `mac.rs` emits non-existent `$HOME/Desktop`, `$HOME/Music`, etc. on iOS. Note that `Library/Application Support` may need `mkdir({ recursive: true })` before first write, `home_dir` is the container root (do not write arbitrary business files there), and `Library/Preferences` is managed by `NSUserDefaults`. |
 | **Android** | **Overridden**: `ndk-context` + `jni` queries `Context.{getDataDir, getFilesDir, getCacheDir, getNoBackupFilesDir}` | **Overridden**: `None` | **Overridden**: joins reverse-DNS `project_path` onto `filesDir` / `cacheDir` / `noBackupFilesDir` | Intentional divergence: upstream routes Android to `lin.rs` (`$HOME`), which returns `None` or invalid paths inside APKs. Queries are cached in `OnceLock` once initialized and return `None` safely without panicking if `ndk-context` is not yet initialized (under `panic = "unwind"`). Scoped Storage prohibits direct POSIX writes to shared user directories, so `UserDirs::new()` returns `None`. |
-| **HarmonyOS / OpenHarmony (`target_env = "ohos"`)** | **Overridden** (with `nsh`): `nsh-platform-harmonyos::{files_dir, cache_dir}` | **Overridden**: `None` | **Overridden** (with `nsh`): joins reverse-DNS `project_path` onto `filesDir` / `cacheDir` | Intentional divergence: OHOS reports `target_os = "linux"`, so it is routed away from upstream `lin.rs` (whose `$HOME`/XDG paths are meaningless in an app sandbox) to [`src/sys/ohos.rs`](src/sys/ohos.rs). With the `nsh` feature, queries go through [`nsh-platform-harmonyos`](https://github.com/huacnlee/nsh-platform-harmonyos) (`filesDir` / `cacheDir`); config/data/preference map to `filesDir`, cache maps to `cacheDir`, and results are cached in `OnceLock` once the surface is ready (`BaseDirs::new()` stays `None` until then). `available()` is compile-time `true` when building for ohos with `nsh`, and `false` without it. Sandbox semantics match Android: `UserDirs::new()` returns `None`. Without `nsh`, factories return `None`. Note: `nsh-platform-harmonyos` currently remains pinned to `0.8` until its `0.9` release is published (non-OHOS platforms use `nsh-core` `0.9` without linking it). |
+| **HarmonyOS / OpenHarmony (`target_env = "ohos"`)** | **Overridden**: `None` in `v0.7.0` (temporarily stubbed; restored in `v0.7.1`) | **Overridden**: `None` | **Overridden**: `None` in `v0.7.0` (temporarily stubbed; restored in `v0.7.1`) | HarmonyOS returns `None` (and `available()` returns `false`) on `v0.7.0` and will be restored in `v0.7.1` once [`nsh-platform-harmonyos`](https://github.com/huacnlee/nsh-platform-harmonyos) `0.11` ships on crates.io. Reason: keeping `nsh-platform-harmonyos = "0.10"` pulls `quickjs-jit =0.15.0` (via `nsh-bundler 0.10` / `nsh-js 0.10`), which conflicts with NSH `0.11`'s `quickjs-jit =0.15.3` across all platforms in Cargo's workspace resolution. The `filesDir`/`cacheDir` mapping logic in [`src/sys/ohos.rs`](src/sys/ohos.rs) is preserved for easy restoration in `v0.7.1`; NSH `0.10` HarmonyOS apps stay on `v0.6.0`. |
 | **Web (`wasm32`)** | `None` / `null` | `None` / `null` (still checks `capabilities.homeDir` in TSX) | `None` / `null` | `available()` is `false`. Unlike `os.homedir()` (which throws `ERR_FEATURE_UNAVAILABLE_ON_PLATFORM` because its type is non-null `string`), `Directories` factories return `null` after capability checks pass. |
 
 ## Upstream Pinning & Sync

@@ -2,8 +2,9 @@
 //!
 //! OHOS targets report `target_os = "linux"`, so without this module they would fall
 //! through to upstream `lin.rs` and read `$HOME` / XDG variables that do not describe
-//! an app sandbox. When the `nsh` feature is enabled, sandbox directories are queried
-//! from `nsh_platform_harmonyos::{files_dir, cache_dir}`.
+//! an app sandbox. In `v0.7.0`, OHOS temporarily returns `None` until
+//! `nsh-platform-harmonyos` `0.11` is published on crates.io (to be restored in
+//! `v0.7.1`); the `files_dir`/`cache_dir` mapping logic below is kept intact.
 
 use std::path::PathBuf;
 #[cfg(all(target_env = "ohos", feature = "nsh"))]
@@ -12,6 +13,7 @@ use std::sync::OnceLock;
 use crate::{BaseDirs, ProjectDirs, UserDirs};
 
 /// App-private directories resolved from OpenHarmony `UIAbilityContext`.
+#[cfg_attr(all(target_env = "ohos", not(test)), allow(dead_code))]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct OhosPaths {
     /// `abilityContext.filesDir`, e.g. `/data/storage/el2/base/haps/entry/files`.
@@ -93,9 +95,14 @@ static OHOS_PATHS: OnceLock<OhosPaths> = OnceLock::new();
 
 #[cfg(all(target_env = "ohos", feature = "nsh"))]
 fn query_ohos_paths() -> Option<OhosPaths> {
-    let files_dir = nsh_platform_harmonyos::files_dir()?;
-    let cache_dir = nsh_platform_harmonyos::cache_dir()?;
-    Some(OhosPaths { files_dir, cache_dir })
+    // Temporarily stubbed for v0.7.0 until `nsh-platform-harmonyos` 0.11 is published
+    // on crates.io (`0.10` pulls `quickjs-jit =0.15.0`, conflicting with NSH 0.11's
+    // `quickjs-jit =0.15.3` across all platforms).
+    // Restore in v0.7.1 once `nsh-platform-harmonyos` 0.11 ships on crates.io:
+    //   let files_dir = nsh_platform_harmonyos::files_dir()?;
+    //   let cache_dir = nsh_platform_harmonyos::cache_dir()?;
+    //   Some(OhosPaths { files_dir, cache_dir })
+    None
 }
 
 #[cfg(all(target_env = "ohos", feature = "nsh"))]
